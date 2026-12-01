@@ -56,3 +56,17 @@
 "profiles.new" = "New";
 "profiles.name" = "Name (optional)";
 "connection.domain" = "Domain (optional)";
+"clipboard.title" = "Clipboard";
+"clipboard.contents" = "Contents";
+"clipboard.files" = "Files";
+"clipboard.off" = "Off";
+"clipboard.local" = "To this Mac only";
+"clipboard.remote" = "To the host only";
+"clipboard.all" = "Both directions";
+"audio.title" = "Audio";
+"audio.output" = "Sound output";
+"audio.automatic" = "Automatic";
+"audio.redirect" = "Play on this Mac";
+"audio.server" = "Play on the host";
+"audio.none" = "Mute";
+"audio.microphone" = "Share microphone with the host";

@@ -56,3 +56,17 @@
 "profiles.new" = "Neu";
 "profiles.name" = "Name (optional)";
 "connection.domain" = "Domain (optional)";
+"clipboard.title" = "Zwischenablage";
+"clipboard.contents" = "Inhalte";
+"clipboard.files" = "Dateien";
+"clipboard.off" = "Aus";
+"clipboard.local" = "Nur zum Mac";
+"clipboard.remote" = "Nur zum Host";
+"clipboard.all" = "In beide Richtungen";
+"audio.title" = "Audio";
+"audio.output" = "Tonausgabe";
+"audio.automatic" = "Automatisch";
+"audio.redirect" = "Auf dem Mac";
+"audio.server" = "Am Host";
+"audio.none" = "Stumm";
+"audio.microphone" = "Mikrofon an den Host weiterleiten";

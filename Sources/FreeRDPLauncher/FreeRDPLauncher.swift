@@ -150,6 +150,26 @@ struct LauncherView: View {
                     Toggle(model.text("display.dynamic"), isOn: $model.settings.dynamicResolution)
                     Toggle(model.text("display.smart"), isOn: $model.settings.smartSizing)
                 }
+                Section(model.text("clipboard.title")) {
+                    Picker(model.text("clipboard.contents"), selection: $model.settings.clipboardDirection) {
+                        ForEach(ClipboardDirection.allCases, id: \.self) { direction in
+                            Text(model.text("clipboard.\(direction.rawValue)")).tag(direction)
+                        }
+                    }.pickerStyle(.menu)
+                    Picker(model.text("clipboard.files"), selection: $model.settings.clipboardFiles) {
+                        ForEach(ClipboardDirection.allCases, id: \.self) { direction in
+                            Text(model.text("clipboard.\(direction.rawValue)")).tag(direction)
+                        }
+                    }.pickerStyle(.menu)
+                }
+                Section(model.text("audio.title")) {
+                    Picker(model.text("audio.output"), selection: $model.settings.audioOutput) {
+                        ForEach(AudioOutput.allCases, id: \.self) { output in
+                            Text(model.text("audio.\(output.rawValue)")).tag(output)
+                        }
+                    }.pickerStyle(.menu)
+                    Toggle(model.text("audio.microphone"), isOn: $model.settings.microphone)
+                }
             }
             .formStyle(.grouped)
             .disabled(model.running || model.busy)

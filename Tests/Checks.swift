@@ -12,6 +12,21 @@ struct Checks {
         settings.username = "test-user"
         let automatic = try settings.arguments(hasPassword: false)
         precondition(!automatic.contains { $0.hasPrefix("/size:") || $0.hasPrefix("/scale-desktop:") })
+        precondition(automatic.contains("/clipboard:direction-to:all,files-to:all"))
+        precondition(!automatic.contains("/microphone") && !automatic.contains { $0.hasPrefix("/audio-mode:") })
+        var media = settings
+        media.clipboardDirection = .toHost
+        media.clipboardFiles = .toMac
+        media.audioOutput = .mac
+        media.microphone = true
+        let redirected = try media.arguments(hasPassword: false)
+        precondition(redirected.contains("/clipboard:direction-to:remote,files-to:local"))
+        precondition(redirected.contains("/audio-mode:redirect") && redirected.contains("/microphone"))
+        media.clipboardDirection = .off
+        media.clipboardFiles = .off
+        media.audioOutput = .muted
+        let muted = try media.arguments(hasPassword: false)
+        precondition(muted.contains("-clipboard") && muted.contains("/audio-mode:none"))
         settings.width = "1920"
         do { _ = try settings.arguments(hasPassword: false); fatalError("Accepted half a resolution") }
         catch LauncherError.message("error.resolution") {}
@@ -79,6 +94,9 @@ struct Checks {
         var legacyObject = try JSONSerialization.jsonObject(with: encoded) as! [String: Any]
         legacyObject.removeValue(forKey: "domain")
         legacyObject.removeValue(forKey: "port")
+        for key in ["clipboardDirection", "clipboardFiles", "audioOutput", "microphone"] {
+            legacyObject.removeValue(forKey: key)
+        }
         preferences.set(try JSONSerialization.data(withJSONObject: legacyObject), forKey: "old")
         let model = LauncherModel(configuration: configuration, preferences: preferences,
                                   passwordService: suite)
@@ -121,6 +139,10 @@ struct Checks {
         model.settings.username = "second-user"
         model.settings.domain = "SECOND"
         model.settings.port = "3390"
+        model.settings.clipboardDirection = .off
+        model.settings.clipboardFiles = .toHost
+        model.settings.audioOutput = .host
+        model.settings.microphone = true
         model.settings.resolution = "2560x1440"
         model.profileName = "   "
         precondition(model.profiles.last?.displayName == "second.invalid")

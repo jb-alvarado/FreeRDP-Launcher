@@ -1,6 +1,20 @@
 // SPDX-License-Identifier: Apache-2.0
 import Foundation
 
+enum ClipboardDirection: String, Codable, CaseIterable {
+    case off
+    case toHost = "remote"
+    case toMac = "local"
+    case both = "all"
+}
+
+enum AudioOutput: String, Codable, CaseIterable {
+    case automatic
+    case mac = "redirect"
+    case host = "server"
+    case muted = "none"
+}
+
 struct ConnectionSettings: Codable, Equatable {
     // No server, identity or preferred resolution is compiled into the app.
     var server = ""
@@ -12,6 +26,10 @@ struct ConnectionSettings: Codable, Equatable {
     var desktopScale = ""
     var dynamicResolution = false
     var smartSizing = false
+    var clipboardDirection: ClipboardDirection = .both
+    var clipboardFiles: ClipboardDirection = .both
+    var audioOutput: AudioOutput = .automatic
+    var microphone = false
     var rememberPassword = false
 
     init() {}
@@ -19,6 +37,7 @@ struct ConnectionSettings: Codable, Equatable {
     private enum CodingKeys: String, CodingKey {
         case server, port, username, domain, width, height, desktopScale
         case dynamicResolution, smartSizing, rememberPassword
+        case clipboardDirection, clipboardFiles, audioOutput, microphone
     }
 
     init(from decoder: Decoder) throws {
@@ -32,6 +51,10 @@ struct ConnectionSettings: Codable, Equatable {
         desktopScale = try values.decodeIfPresent(String.self, forKey: .desktopScale) ?? ""
         dynamicResolution = try values.decodeIfPresent(Bool.self, forKey: .dynamicResolution) ?? false
         smartSizing = try values.decodeIfPresent(Bool.self, forKey: .smartSizing) ?? false
+        clipboardDirection = try values.decodeIfPresent(ClipboardDirection.self, forKey: .clipboardDirection) ?? .both
+        clipboardFiles = try values.decodeIfPresent(ClipboardDirection.self, forKey: .clipboardFiles) ?? .both
+        audioOutput = try values.decodeIfPresent(AudioOutput.self, forKey: .audioOutput) ?? .automatic
+        microphone = try values.decodeIfPresent(Bool.self, forKey: .microphone) ?? false
         rememberPassword = try values.decodeIfPresent(Bool.self, forKey: .rememberPassword) ?? false
     }
 
@@ -98,6 +121,13 @@ struct ConnectionSettings: Codable, Equatable {
         }
         result += [dynamicResolution ? "/dynamic-resolution" : "-dynamic-resolution",
                    smartSizing ? "/smart-sizing" : "-smart-sizing"]
+        if clipboardDirection == .off && clipboardFiles == .off {
+            result.append("-clipboard")
+        } else {
+            result.append("/clipboard:direction-to:\(clipboardDirection.rawValue),files-to:\(clipboardFiles.rawValue)")
+        }
+        if audioOutput != .automatic { result.append("/audio-mode:\(audioOutput.rawValue)") }
+        if microphone { result.append("/microphone") }
         if hasPassword { result.append("/from-stdin:force") }
         return result
     }
