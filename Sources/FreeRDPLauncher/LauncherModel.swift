@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import AppKit
+import Darwin
 import Foundation
 
 @MainActor
@@ -205,13 +206,20 @@ final class LauncherModel: ObservableObject {
                 defer { try? handle.close() }
                 var decoder = LogDecoder(secret: redactedSecret, maxLineBytes: maxLine,
                                          truncatedMessage: truncated)
-                do {
-                    while let data = try handle.read(upToCount: 16_384), !data.isEmpty {
-                        await logStore.append(decoder.consume(data))
+                var buffer = [UInt8](repeating: 0, count: 16_384)
+                while true {
+                    // FileHandle.read(upToCount:) can wait for a full buffer on Darwin.
+                    let count = buffer.withUnsafeMutableBytes {
+                        Darwin.read(handle.fileDescriptor, $0.baseAddress, $0.count)
                     }
-                } catch {
-                    // Do not log raw I/O error contents, which may include credentials.
-                    await logStore.append(["[ERROR] " + readError])
+                    if count > 0 {
+                        await logStore.append(decoder.consume(Data(buffer.prefix(count))))
+                    } else if count == 0 {
+                        break
+                    } else if errno != EINTR {
+                        await logStore.append(["[ERROR] " + readError])
+                        break
+                    }
                 }
                 await logStore.append(decoder.consume(Data(), final: true))
                 child.waitUntilExit()
